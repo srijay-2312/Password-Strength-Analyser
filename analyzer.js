@@ -7,7 +7,7 @@
 'use strict';
 
 // =====================================================
-// 1. COMMON PASSWORDS LIST (Top ~200 breached passwords)
+// 1. SMALL BUILT-IN COMMON PASSWORD LIST (not a live breach lookup)
 // =====================================================
 const COMMON_PASSWORDS = new Set([
   "123456","123456789","12345678","password","12345","1234567","1234567890",
@@ -197,7 +197,7 @@ function generateRecommendations(result) {
   const { length, types, patterns, isCommon, entropy } = analysis;
 
   if (isCommon) {
-    recs.push({ icon: "🚨", text: "This password appears in breach databases. Change it immediately — attackers try these first." });
+    recs.push({ icon: "🚨", text: "This password matches our small built-in common-password list. Avoid it — attackers try common passwords first." });
   }
 
   if (length < 8) {
@@ -248,10 +248,30 @@ const WORDS = [
 const SPECIALS = ["!", "@", "#", "$", "%", "^", "&", "*", "~", "=", "+", "?"];
 
 function randInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+  // Use the Web Crypto API for generated password material.
+  const range = max - min + 1;
+  const limit = 0x100000000 - (0x100000000 % range);
+  const values = new Uint32Array(1);
+  let value;
+
+  do {
+    crypto.getRandomValues(values);
+    value = values[0];
+  } while (value >= limit);
+
+  return min + (value % range);
 }
 
 function randFrom(arr) { return arr[randInt(0, arr.length - 1)]; }
+
+function shuffleSecure(items) {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = randInt(0, i);
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
 
 function generateAlternatives() {
   const alts = [];
@@ -281,7 +301,7 @@ function generateAlternatives() {
     pwd += randFrom([...syms]);
     for (let j = 4; j < len; j++) pwd += randFrom([...allChars]);
     // Shuffle
-    pwd = pwd.split('').sort(() => Math.random() - 0.5).join('');
+    pwd = shuffleSecure(pwd.split('')).join('');
     alts.push(pwd);
   }
 
@@ -344,7 +364,7 @@ function resetUI() {
   });
 
   $("descPattern").textContent = "Checks for keyboard walks, sequences, and repetitions.";
-  $("descBreach").textContent = "Checked against 10,000+ most commonly used passwords.";
+  $("descBreach").textContent = "Compared with a small built-in list of common passwords.";
 
   // Recommendations
   $("recsList").innerHTML = `
@@ -458,7 +478,7 @@ function updateUI(pwd, result) {
   $("valBreach").style.color = isCommon ? "var(--red)" : "var(--green)";
   $("descBreach").textContent = isCommon
     ? "This password is extremely common. Attackers try these first in dictionary attacks!"
-    : "Not found in our common password database. Good start!";
+    : "Not found in this small local list. This does not mean the password has never been exposed.";
 
   // Analysis — Entropy
   const entPct = Math.min(100, (ent / 100) * 100);

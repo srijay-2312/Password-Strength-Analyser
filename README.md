@@ -50,7 +50,7 @@ The current heuristic score considers:
 - Whether the exact password matches an entry in the built-in common-password list.
 - A theoretical character-set entropy estimate.
 
-The displayed crack-time value assumes a fixed rate of (10^{10}) guesses per second. It is an illustration based on the app's simplified entropy estimate, not a prediction of how long a real attacker would need.
+The displayed crack-time value assumes a fixed rate of 10^10 guesses per second. It is an illustration based on the app's simplified entropy estimate, not a prediction of how long a real attacker would need.
 
 ## Important limitations
 

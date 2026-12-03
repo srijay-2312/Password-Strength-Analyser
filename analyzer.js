@@ -472,12 +472,12 @@ function updateUI(pwd, result) {
     ? `Detected: ${patterns.issues.join('; ')}.`
     : "No common patterns, keyboard walks, or sequences detected.";
 
-  // Analysis — Breach
+  // Analysis — Common-password list
   setIcon("iconBreach", isCommon ? "bad" : "good");
-  $("valBreach").textContent = isCommon ? "⚠ Found in breach list" : "✓ Not in common list";
+  $("valBreach").textContent = isCommon ? "⚠ Found in common list" : "✓ Not in common list";
   $("valBreach").style.color = isCommon ? "var(--red)" : "var(--green)";
   $("descBreach").textContent = isCommon
-    ? "This password is extremely common. Attackers try these first in dictionary attacks!"
+    ? "This password matches a common-password entry. Attackers often try these first in dictionary attacks."
     : "Not found in this small local list. This does not mean the password has never been exposed.";
 
   // Analysis — Entropy
